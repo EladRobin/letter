@@ -372,7 +372,7 @@ $("approve").onclick = async () => {
   if (!stampData && !savedStampPath && !confirm("לא נבחרה חותמת. לאשר בלי חותמת?")) return;
   try {
     const signaturePath = await uploadAsset("signatures", cv.toDataURL("image/png"));
-    const stampPath = stampData ? await uploadAsset("stamps", stampData) : savedStampPath;
+    const stampPath = stampData && stampData.startsWith("data:image/") ? await uploadAsset("stamps", stampData) : savedStampPath;
     const {error: assetError} = await sb.from("signing_assets").upsert({
       user_id:uid, signature_path:signaturePath, stamp_path:stampPath, updated_at:new Date().toISOString()
     });
