@@ -114,6 +114,7 @@ $("today").textContent = fmt(new Date());
 let uid = null, isAdmin = false, adminReal = false, previewReq = false;
 let reqs = {}, decs = {}, current = null, currentUser = null;
 let stampData = null, savedStampPath = null, savedSignaturePath = null;
+let liveChannel = null, liveChannelUser = null;
 
 function applyMode(){
   isAdmin = adminReal && !previewReq;
@@ -235,6 +236,8 @@ async function setupUser(user){
   currentUser = user;
   uid = user ? user.id : null;
   if (!user){
+    if (liveChannel) await sb.removeChannel(liveChannel);
+    liveChannel = null; liveChannelUser = null;
     adminReal = false; reqs = {}; decs = {}; applyMode(); return;
   }
   const {data: profile, error} = await sb.from("profiles").select("role,full_name").eq("id", user.id).maybeSingle();
@@ -243,6 +246,14 @@ async function setupUser(user){
   previewReq = false;
   applyMode();
   await refreshData();
+  if (liveChannelUser !== uid){
+    if (liveChannel) await sb.removeChannel(liveChannel);
+    liveChannel = sb.channel("ort-letters-live-" + uid)
+      .on("postgres_changes",{event:"*",schema:"public",table:"requests"},() => refreshData())
+      .on("postgres_changes",{event:"*",schema:"public",table:"decisions"},() => refreshData())
+      .subscribe();
+    liveChannelUser = uid;
+  }
 }
 
 $("loginBtn").onclick = async () => {
@@ -424,15 +435,9 @@ $("tog").onclick = () => { previewReq = !previewReq; applyMode(); };
   try {
     const {data:{session}} = await sb.auth.getSession();
     await setupUser(session ? session.user : null);
-    sb.auth.onAuthStateChange(async (_event, sessionNow) => {
-      await setupUser(sessionNow ? sessionNow.user : null);
+    sb.auth.onAuthStateChange((_event, sessionNow) => {
+      Promise.resolve().then(() => setupUser(sessionNow ? sessionNow.user : null));
     });
-    if (uid){
-      const channel = sb.channel("ort-letters-live")
-        .on("postgres_changes",{event:"*",schema:"public",table:"requests"},() => refreshData())
-        .on("postgres_changes",{event:"*",schema:"public",table:"decisions"},() => refreshData())
-        .subscribe();
-    }
   } catch(e){ $("who").textContent = "שגיאה באתחול המערכת: " + (e.message || e); }
 })();
 
