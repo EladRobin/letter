@@ -35,9 +35,17 @@ button.p{background:var(--pr);color:#fff;border-color:var(--pr)}button.ok{backgr
 canvas{width:100%;max-width:400px;height:140px;border:1px dashed var(--mu);border-radius:8px;background:#fff;touch-action:none;display:block}
 .hide{display:none}.note{color:var(--mu);font-size:.85rem}
 @media print{body{background:#fff}main>*:not(#printArea){display:none!important}#printArea{display:block!important}.letter{border:0}}
+
+/* Singa Toolbox: fixed shortcut back to the central tools page */
+#singa-home-link{position:fixed;z-index:99999;inset-inline-start:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 17px;border:1px solid rgba(255,255,255,.25);border-radius:999px;background:#1d4e89;color:#fff!important;font:600 14px/1.2 Arial, sans-serif;text-decoration:none!important;box-shadow:0 4px 16px rgba(0,0,0,.22);direction:rtl;white-space:nowrap;transition:transform .15s,background .15s}
+#singa-home-link:hover{background:#163c6b;transform:translateY(-2px)}
+#singa-home-link:focus-visible{outline:3px solid #29a9e0;outline-offset:3px}
+@media(max-width:480px){#singa-home-link{inset-inline-start:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:10px 14px;font-size:13px}}
 </style>
 </head>
 <body>
+<a id="singa-home-link" href="https://singa-toolbox.onrender.com/" aria-label="חזרה לדף הראשי של Singa Toolbox">← חזרה לכל הכלים</a>
+
 <main>
 <h1>בקשת מכתב מהנהלת בית הספר</h1>
 <div class="note" id="who">טוען…</div>
